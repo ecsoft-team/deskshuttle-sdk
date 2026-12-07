@@ -13,7 +13,7 @@ plugins {
 // 올리기: ./gradlew :sdk:publishAndReleaseToMavenCentral  (~/.gradle/gradle.properties 에 Central 토큰·서명 키)
 // 한 번 올린 판은 지울 수도 덮어쓸 수도 없으니 version 을 꼭 올린다.
 group = "com.deskshuttle"
-version = "0.1.0"
+version = "0.1.1"
 
 mavenPublishing {
     publishToMavenCentral()
@@ -55,6 +55,8 @@ kotlin {
         namespace = "com.ecsoft.deskshuttle.sdk"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()
+        // 기기 시험 (토큰 보관 등 안드로이드에서만 도는 것): ./gradlew :sdk:connectedAndroidDeviceTest
+        withDeviceTestBuilder {}.configure { instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     }
 
     jvm()
@@ -79,6 +81,11 @@ kotlin {
         androidMain.dependencies { implementation(libs.ktor.client.okhttp) }
         iosMain.dependencies { implementation(libs.ktor.client.darwin) }
         jvmMain.dependencies { implementation(libs.ktor.client.cio) }
+        getByName("androidDeviceTest").dependencies {
+            implementation(libs.kotlin.test)
+            implementation(libs.androidx.test.runner)
+            implementation(libs.androidx.test.junit)
+        }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
             implementation(libs.kotlinx.coroutines.test)

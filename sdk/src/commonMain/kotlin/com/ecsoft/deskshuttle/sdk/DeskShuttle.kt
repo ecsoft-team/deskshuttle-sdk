@@ -27,7 +27,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-public const val SDK_VERSION: String = "0.1.0"
+public const val SDK_VERSION: String = "0.1.1"
 
 /**
  * SDK 설정.

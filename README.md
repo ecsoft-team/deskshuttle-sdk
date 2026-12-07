@@ -15,10 +15,10 @@ app ── create ──▶ DeskShuttle ── share link · email ──▶ des
 
 ```kotlin
 // Kotlin Multiplatform
-commonMain.dependencies { implementation("com.deskshuttle:sdk:0.1.0") }
+commonMain.dependencies { implementation("com.deskshuttle:sdk:0.1.1") }
 
 // Android only
-dependencies { implementation("com.deskshuttle:sdk:0.1.0") }
+dependencies { implementation("com.deskshuttle:sdk:0.1.1") }
 ```
 
 Available on Maven Central. Android minSdk 23. For a Swift-only iOS app, build the XCFramework:
@@ -70,6 +70,18 @@ ds.watch(task.id, initial = task).collect { t ->
 
 Every error is a `DeskShuttleException(status, code, message)`; pick the user-facing text from `code`
 (`NETWORK`, `AUTH_REQUIRED`, `PLAN_LIMIT`, `FORM_INVALID`, `TASK_CLOSED`, …).
+
+## How the data is protected
+
+- **In transit:** every call is HTTPS (TLS 1.2+). Webhooks to your server are signed with HMAC-SHA256 over `"<t>.<body>"`, and you should reject a signature older than 5 minutes. They go to HTTPS addresses only, never to private or loopback addresses (this is checked again at connect time), and redirects are not followed.
+- **The link:** a one-time 256-bit key sits after `#k=`, which browsers never send to a server, so it stays out of server logs and `Referer`. The edit page removes it from the address bar and history once opened. Each route (share link, email) has its own key.
+- **The session:** opening the link trades the key for a session key for that request only. It ends after 60 minutes unused, when the request ends, or when the user continues in another window (takeover).
+- **At rest:** keys and tokens are stored only as SHA-256 hashes. Form, values, draft, result and metadata, including copies in webhook logs, are erased 7 days after the request ends.
+- **The edit page:** strict CSP (no inline script, no framing), `no-referrer`, `no-store`. Values are drawn as text, never as HTML, and the server checks every result against your form.
+- **On the device:** the device token is kept in the iOS Keychain (this device only) or, on Android, in app-private storage excluded from backups (0.1.1+).
+- **Not end-to-end:** the server reads the content to check the form and deliver the result. Don't put passwords or card numbers in a form.
+
+Details: [deskshuttle.com/developers.html#security](https://deskshuttle.com/developers.html#security)
 
 ## Keys and pricing
 
